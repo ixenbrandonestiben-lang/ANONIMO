@@ -2,7 +2,14 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from pro import agregar_elemento, buscar_elementos, cargar_datos, eliminar_elemento, guardar_datos
+from pro import (
+    actualizar_elemento,
+    agregar_elemento,
+    buscar_elementos,
+    cargar_datos,
+    eliminar_elemento,
+    guardar_datos,
+)
 
 
 class ColeccionTests(unittest.TestCase):
@@ -16,6 +23,8 @@ class ColeccionTests(unittest.TestCase):
     def test_collection_add_search_and_delete(self):
         datos = agregar_elemento([], "Libro", "El libro", "Autor", "Ficción", "8.5")
         self.assertEqual(len(buscar_elementos(datos, "titulo", "LIBRO")), 1)
+        datos = actualizar_elemento(datos, 1, "titulo", "Otro libro")
+        self.assertEqual(datos[0]["titulo"], "Otro libro")
         self.assertEqual(eliminar_elemento(datos, 1), [])
 
     def test_json_storage_and_validation(self):

@@ -59,6 +59,30 @@ def buscar_elementos(coleccion, campo, texto):
     return [item for item in coleccion if consulta in str(item.get(campo, "")).casefold()]
 
 
+def actualizar_elemento(coleccion, indice, campo, valor):
+    if not isinstance(indice, int) or indice < 1 or indice > len(coleccion):
+        raise ValueError("El número de elemento no existe.")
+    if campo not in {"titulo", "autor", "genero", "valoracion"}:
+        raise ValueError("Campo de actualización no válido.")
+    actualizado = dict(coleccion[indice - 1])
+    if campo == "valoracion":
+        try:
+            puntuacion = float(valor)
+        except (TypeError, ValueError) as error:
+            raise ValueError("La valoración debe estar entre 0 y 10.") from error
+        if not math.isfinite(puntuacion) or not 0 <= puntuacion <= 10:
+            raise ValueError("La valoración debe estar entre 0 y 10.")
+        actualizado[campo] = puntuacion
+    elif not isinstance(valor, str) or not valor.strip():
+        raise ValueError("El nuevo valor no puede estar vacío.")
+    else:
+        actualizado[campo] = valor.strip()
+    return [
+        actualizado if posicion == indice - 1 else item
+        for posicion, item in enumerate(coleccion)
+    ]
+
+
 def eliminar_elemento(coleccion, indice):
     if not isinstance(indice, int) or indice < 1 or indice > len(coleccion):
         raise ValueError("El número de elemento no existe.")
@@ -79,7 +103,8 @@ def mostrar(coleccion):
 def main(input_fn=input, print_fn=print):
     while True:
         print_fn("\nAdministrador de colecciones")
-        print_fn("1. Añadir  2. Listar  3. Buscar  4. Eliminar  5. Salir")
+        print_fn("1. Añadir  2. Listar  3. Buscar  4. Editar")
+        print_fn("5. Eliminar  6. Filtrar por tipo  7. Salir")
         opcion = input_fn("Opción: ").strip()
         try:
             coleccion = cargar_datos()
@@ -104,13 +129,33 @@ def main(input_fn=input, print_fn=print):
                 mostrar(buscar_elementos(coleccion, campo, input_fn("Texto a buscar: ")))
             elif opcion == "4":
                 mostrar(coleccion)
+                indice = int(input_fn("Número del elemento: "))
+                print_fn("1. Título  2. Autor/artista  3. Género  4. Valoración")
+                campo = {
+                    "1": "titulo", "2": "autor", "3": "genero", "4": "valoracion"
+                }.get(input_fn("Campo: ").strip())
+                if campo is None:
+                    raise ValueError("Campo de actualización no válido.")
+                coleccion = actualizar_elemento(
+                    coleccion, indice, campo, input_fn("Nuevo valor: ")
+                )
+                guardar_datos(coleccion)
+                print_fn("Elemento actualizado.")
+            elif opcion == "5":
+                mostrar(coleccion)
                 coleccion = eliminar_elemento(coleccion, int(input_fn("Número del elemento: ")))
                 guardar_datos(coleccion)
                 print_fn("Elemento eliminado.")
-            elif opcion == "5":
+            elif opcion == "6":
+                print_fn("1. Libro  2. Película  3. Música")
+                tipo = TIPOS.get(input_fn("Tipo: ").strip())
+                if tipo is None:
+                    raise ValueError("Tipo de elemento no válido.")
+                mostrar([item for item in coleccion if item.get("tipo") == tipo])
+            elif opcion == "7":
                 return
             else:
-                print_fn("Opción inválida. Elige un número del 1 al 5.")
+                print_fn("Opción inválida. Elige un número del 1 al 7.")
         except (ValueError, OSError) as error:
             print_fn(f"No se pudo completar la operación: {error}")
 

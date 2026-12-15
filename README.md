@@ -13,7 +13,7 @@ Aplicación de consola para registrar y consultar una colección de libros, pel�
 python3 pro.py
 ```
 
-El menú permite agregar elementos, listar la colección, buscar por título, autor/artista o género y eliminar elementos. La valoración debe estar entre 0 y 10. Si el archivo de datos no existe, la colección inicia vacía.
+El menú permite agregar, listar, buscar, editar, eliminar y filtrar elementos por tipo. La valoración debe estar entre 0 y 10. Si el archivo de datos no existe, la colección inicia vacía.
 
 ## Pruebas
 
